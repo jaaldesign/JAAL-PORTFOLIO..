@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAAL — Digital Illustrator &amp; Character Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+
+  :root{
+    --bg:#090909;
+    --panel:rgba(255,255,255,0.045);
+    --panel-2:rgba(255,255,255,0.07);
+    --text:#F5F5F5;
+    --text-2:#B0B0B0;
+    --accent:#7D5FFF;
+    --accent-dim: rgba(125,95,255,0.16);
+    --border: rgba(255,255,255,0.09);
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    font-weight:300;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+    position:relative;
+  }
+
+  .bg-glow{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+    overflow:hidden;
+  }
+  .bg-glow span{
+    position:absolute;
+    border-radius:50%;
+    filter:blur(120px);
+    opacity:0.5;
+  }
+  .bg-glow span:nth-child(1){
+    width:640px; height:640px; top:-220px; left:-160px;
+    background:radial-gradient(circle, rgba(125,95,255,0.55), transparent 70%);
+  }
+  .bg-glow span:nth-child(2){
+    width:560px; height:560px; top:38%; right:-200px;
+    background:radial-gradient(circle, rgba(125,95,255,0.4), transparent 70%);
+  }
+  .bg-glow span:nth-child(3){
+    width:700px; height:700px; bottom:-260px; left:22%;
+    background:radial-gradient(circle, rgba(125,95,255,0.35), transparent 70%);
+  }
+
+  header, .hero, section, footer{ position:relative; z-index:1; }
+
+  h1,h2,h3,h4{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    letter-spacing:-0.02em;
+    line-height:1.05;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+  img{ max-width:100%; display:block; }
+  button{ font-family:inherit; cursor:pointer; border:none; background:none; color:inherit; }
+  ::selection{ background:var(--accent); color:#fff; }
+
+  .wrap{ max-width:1280px; margin:0 auto; padding:0 48px; }
+
+  .eyebrow{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:12px; letter-spacing:0.22em; text-transform:uppercase;
+    color:var(--accent);
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:20px;
+  }
+  .eyebrow::before{ content:''; width:26px; height:1px; background:var(--accent); display:inline-block; }
+
+  .reveal{ opacity:0; transform:translateY(36px); transition:opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+  .reveal-delay-1{ transition-delay:0.08s; }
+  .reveal-delay-2{ transition-delay:0.16s; }
+  .reveal-delay-3{ transition-delay:0.24s; }
+
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:1000;
+    padding:28px 48px;
+    display:flex; align-items:center; justify-content:space-between;
+    transition:background 0.5s var(--ease), padding 0.5s var(--ease), border-color 0.5s var(--ease), backdrop-filter 0.5s var(--ease);
+    border-bottom:1px solid transparent;
+  }
+  header.scrolled{
+    background:rgba(9,9,9,0.72);
+    backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+    padding:18px 48px;
+    border-bottom:1px solid var(--border);
+  }
+  .logo{ font-family:'Space Grotesk', sans-serif; font-weight:700; font-size:20px; letter-spacing:0.04em; }
+  .logo span{ color:var(--accent); }
+
+  nav.links{ display:flex; gap:40px; font-size:14px; color:var(--text-2); }
+  nav.links a{ position:relative; transition:color 0.3s; }
+  nav.links a:hover{ color:var(--text); }
+  nav.links a::after{
+    content:''; position:absolute; left:0; bottom:-6px; width:0; height:1px;
+    background:var(--accent); transition:width 0.3s var(--ease);
+  }
+  nav.links a:hover::after{ width:100%; }
+
+  .social-nav{ display:flex; gap:22px; font-size:13px; color:var(--text-2); }
+  .social-nav a:hover{ color:var(--accent); }
+  .menu-toggle{ display:none; font-size:22px; }
+
+  .hero{
+    position:relative; height:100vh; min-height:640px;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+    overflow:hidden;
+  }
+  .hero-media{
+    position:absolute; inset:0; width:100%; height:112%;
+    will-change:transform;
+  }
+  .hero-media img{
+    width:100%; height:100%; object-fit:cover; object-position:center 20%;
+    filter:saturate(0.9) brightness(0.62);
+  }
+  .hero::after{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(to top, var(--bg) 2%, rgba(9,9,9,0.35) 34%, rgba(9,9,9,0) 62%);
+    pointer-events:none;
+  }
+  .hero-content{ position:relative; z-index:2; text-align:center; padding-bottom:96px; max-width:820px; }
+  .hero-kicker{ display:flex; justify-content:center; gap:14px; font-size:13px; color:var(--text-2); letter-spacing:0.03em; margin-bottom:26px; flex-wrap:wrap; }
+  .hero-kicker span:not(:last-child)::after{ content:'/'; margin-left:14px; color:var(--border); }
+  .hero h1{ font-size:clamp(56px, 9vw, 108px); letter-spacing:-0.03em; }
+  .hero p.sub{ margin:26px auto 0; max-width:560px; color:var(--text-2); font-size:17px; line-height:1.7; }
+  .hero-actions{ display:flex; justify-content:center; gap:18px; margin-top:42px; flex-wrap:wrap; }
+  .btn{ padding:15px 30px; border-radius:999px; font-size:14px; letter-spacing:0.02em; transition:all 0.4s var(--ease); display:inline-flex; align-items:center; gap:8px; }
+  .btn-primary{ background:var(--accent); color:#fff; }
+  .btn-primary:hover{ background:#9179ff; transform:translateY(-2px); box-shadow:0 12px 30px -8px rgba(125,95,255,0.55); }
+  .btn-ghost{ border:1px solid rgba(255,255,255,0.18); color:var(--text); }
+  .btn-ghost:hover{ border-color:var(--text); transform:translateY(-2px); }
+
+  .scroll-cue{ position:absolute; bottom:34px; left:50%; transform:translateX(-50%); z-index:2; width:1px; height:52px; background:linear-gradient(to bottom, rgba(255,255,255,0.5), transparent); overflow:hidden; }
+  .scroll-cue::after{ content:''; position:absolute; top:-100%; left:0; width:100%; height:100%; background:linear-gradient(to bottom, transparent, var(--accent), transparent); animation:cue 2.2s infinite; }
+  @keyframes cue{ to{ top:100%; } }
+
+  section{ position:relative; padding:160px 0; }
+  .section-head{ display:flex; justify-content:space-between; align-items:flex-end; gap:40px; margin-bottom:72px; flex-wrap:wrap; }
+  .section-head h2{ font-size:clamp(34px, 4vw, 52px); }
+  .section-head p{ color:var(--text-2); max-width:380px; font-size:15px; line-height:1.7; }
+
+  #portfolio{ background:linear-gradient(to bottom, transparent, rgba(255,255,255,0.012), transparent); }
+  .filters{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:56px; }
+  .filter-btn{ font-size:13px; color:var(--text-2); padding:9px 18px; border:1px solid var(--border); border-radius:999px; transition:all 0.3s var(--ease); }
+  .filter-btn:hover{ color:var(--text); border-color:rgba(255,255,255,0.25); }
+  .filter-btn.active{ background:var(--text); color:#0a0a0a; border-color:var(--text); }
+
+  .masonry{ column-count:3; column-gap:24px; }
+  @media(max-width:1024px){ .masonry{ column-count:2; } }
+  @media(max-width:640px){ .masonry{ column-count:1; } }
+
+  .card{
+    break-inside:avoid; margin-bottom:24px; position:relative;
+    border-radius:14px; overflow:hidden;
+    background:var(--panel); border:1px solid var(--border);
+    backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+    cursor:pointer;
+    transition:transform 0.5s var(--ease), border-color 0.5s var(--ease);
+  }
+  .card:hover{ transform:translateY(-6px); border-color:rgba(255,255,255,0.18); }
+  .card-media{ position:relative; width:100%; overflow:hidden; background:#0c0c0c; }
+  .card-media img{ width:100%; height:100%; object-fit:cover; transition:transform 0.7s var(--ease); }
+  .card:hover .card-media img{ transform:scale(1.07); }
+  .card-overlay{
+    position:absolute; inset:0;
+    background:linear-gradient(to top, rgba(0,0,0,0.86) 0%, rgba(0,0,0,0.25) 45%, transparent 70%);
+    display:flex; flex-direction:column; justify-content:flex-end; padding:22px;
+    opacity:0; transition:opacity 0.4s var(--ease);
+  }
+  .card:hover .card-overlay{ opacity:1; }
+  .card-body{ padding:20px 22px 24px; }
+  .card-cat{ font-size:11px; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+  .card-title{ font-size:19px; margin-bottom:8px; }
+  .card-desc{ font-size:13.5px; color:var(--text-2); line-height:1.6; margin-bottom:14px; }
+  .card-meta{ display:flex; gap:14px; font-size:12px; color:var(--text-2); }
+  .card-view{ font-size:12.5px; letter-spacing:0.04em; color:#fff; display:inline-flex; align-items:center; gap:6px; }
+  .card-view svg{ width:12px; height:12px; transition:transform 0.3s; }
+  .card:hover .card-view svg{ transform:translateX(4px); }
+
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(6,6,8,0.88); backdrop-filter:blur(6px);
+    z-index:2000; display:flex; justify-content:center; align-items:flex-start; padding:60px 0 0;
+    opacity:0; pointer-events:none; transition:opacity 0.4s var(--ease); overflow-y:auto;
+  }
+  .modal-backdrop.open{ opacity:1; pointer-events:all; }
+  .modal{
+    background:rgba(9,9,9,0.82); width:min(920px, 92vw); border-radius:20px 20px 0 0;
+    border:1px solid var(--border); border-bottom:none;
+    backdrop-filter:blur(28px); -webkit-backdrop-filter:blur(28px);
+    transform:translateY(40px); transition:transform 0.5s var(--ease);
+  }
+  .modal-backdrop.open .modal{ transform:translateY(0); }
+  .modal-close{
+    position:sticky; top:20px; margin-left:auto; margin-right:20px; width:40px; height:40px;
+    border-radius:50%; background:rgba(255,255,255,0.06); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center; font-size:18px; z-index:5;
+    transition:background 0.3s;
+  }
+  .modal-close:hover{ background:rgba(255,255,255,0.14); }
+  .modal-hero{
+    max-height:64vh; border-radius:20px 20px 0 0; overflow:hidden;
+    display:flex; align-items:flex-end; position:relative; background:#0c0c0c;
+  }
+  .modal-hero img{ width:100%; max-height:64vh; object-fit:contain; background:#0c0c0c; margin:0 auto; }
+  .modal-hero-tag{ position:absolute; left:0; bottom:0; z-index:2; padding:32px 40px; width:100%; background:linear-gradient(to top, rgba(0,0,0,0.82), transparent); }
+  .modal-hero-tag .card-cat{ margin-bottom:12px; }
+  .modal-hero-tag h3{ font-size:clamp(24px,4vw,38px); }
+
+  .modal-body{ padding:48px 44px 60px; }
+  .modal-grid{ display:grid; grid-template-columns:2fr 1fr; gap:56px; margin-bottom:48px; }
+  @media(max-width:720px){ .modal-grid{ grid-template-columns:1fr; } }
+  .modal-grid h4{ font-size:13px; letter-spacing:0.1em; text-transform:uppercase; color:var(--accent); margin-bottom:14px; }
+  .modal-grid p{ color:var(--text-2); line-height:1.8; font-size:15px; margin-bottom:18px; }
+  .spec-list{ display:flex; flex-direction:column; gap:16px; }
+  .spec-item{ border-top:1px solid var(--border); padding-top:12px; }
+  .spec-item .label{ font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-2); margin-bottom:4px; }
+  .spec-item .value{ font-size:14.5px; }
+
+  .modal-gallery{ display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+  @media(max-width:640px){ .modal-gallery{ grid-template-columns:repeat(2,1fr); } }
+  .modal-gallery .g-item{
+    aspect-ratio:4/5; border-radius:10px; overflow:hidden; border:1px solid var(--border); background:#0c0c0c;
+  }
+  .modal-gallery .g-item img{ width:100%; height:100%; object-fit:cover; }
+
+  .about-grid{ display:grid; grid-template-columns:0.85fr 1.15fr; gap:80px; align-items:center; }
+  @media(max-width:900px){ .about-grid{ grid-template-columns:1fr; gap:48px; } }
+  .about-media{ border-radius:16px; overflow:hidden; border:1px solid var(--border); background:#0c0c0c; }
+  .about-media img{ width:100%; display:block; }
+  .about-copy p{ color:var(--text-2); font-size:16px; line-height:1.85; margin-bottom:22px; }
+  .about-tags{ display:flex; flex-wrap:wrap; gap:10px; margin-top:34px; }
+  .tag{ font-size:12.5px; padding:9px 16px; border:1px solid var(--border); border-radius:999px; color:var(--text-2); }
+
+  .services-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:2px; background:var(--border); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+  @media(max-width:900px){ .services-grid{ grid-template-columns:repeat(2,1fr); } }
+  @media(max-width:560px){ .services-grid{ grid-template-columns:1fr; } }
+  .service-card{ background:var(--panel); padding:40px 34px; transition:background 0.4s var(--ease); backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); }
+  .service-card:hover{ background:var(--panel-2); }
+  .service-icon{ width:44px; height:44px; border-radius:10px; background:var(--accent-dim); display:flex; align-items:center; justify-content:center; margin-bottom:24px; color:var(--accent); }
+  .service-card h3{ font-size:19px; margin-bottom:10px; }
+  .service-card p{ color:var(--text-2); font-size:14px; line-height:1.7; margin-bottom:20px; }
+  .service-link{ font-size:13px; color:var(--accent); display:inline-flex; align-items:center; gap:6px; }
+  .service-link svg{ width:11px; height:11px; }
+
+  #featured{ padding-top:0; padding-bottom:0; overflow:hidden; }
+  .feat-track{ display:flex; gap:24px; overflow-x:auto; scroll-snap-type:x mandatory; padding:0 48px 40px; scrollbar-width:none; }
+  .feat-track::-webkit-scrollbar{ display:none; }
+  .feat-slide{
+    flex:0 0 78vw; max-width:920px; aspect-ratio:16/9; border-radius:18px; scroll-snap-align:center;
+    position:relative; overflow:hidden; border:1px solid var(--border); background:#0c0c0c;
+  }
+  .feat-slide img{ width:100%; height:100%; object-fit:cover; }
+  .feat-caption{ position:absolute; left:32px; bottom:28px; z-index:2; }
+  .feat-caption .card-cat{ margin-bottom:6px; }
+  .feat-caption h3{ font-size:24px; }
+  .feat-slide::after{ content:''; position:absolute; inset:0; background:linear-gradient(to top, rgba(0,0,0,0.65), transparent 45%); }
+
+  .toolkit-grid{ display:grid; grid-template-columns:repeat(2, 1fr); gap:24px; margin-bottom:0; }
+  @media(max-width:760px){ .toolkit-grid{ grid-template-columns:1fr; } }
+  .toolkit-card{ background:var(--panel); border:1px solid var(--border); border-radius:14px; overflow:hidden; backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px); }
+  .toolkit-media{ width:100%; aspect-ratio:16/10; background:#0c0c0c; overflow:hidden; display:flex; align-items:center; justify-content:center; }
+  .toolkit-media img, .toolkit-media video{ width:100%; height:100%; object-fit:cover; }
+  .toolkit-body{ padding:20px 24px 24px; }
+  .toolkit-title{ font-size:17px; margin-bottom:6px; }
+  .toolkit-desc{ font-size:13.5px; color:var(--text-2); line-height:1.6; }
+
+  .testi-track{ display:flex; gap:24px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .testi-track::-webkit-scrollbar{ display:none; }
+  .testi-card{ flex:0 0 380px; scroll-snap-align:start; background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:32px; }
+  .testi-stars{ color:var(--accent); font-size:14px; margin-bottom:18px; letter-spacing:2px; }
+  .testi-quote{ font-size:15px; color:var(--text-2); line-height:1.8; margin-bottom:26px; }
+  .testi-person{ display:flex; align-items:center; gap:12px; }
+  .testi-avatar{ width:42px; height:42px; border-radius:50%; background:var(--accent-dim); display:flex; align-items:center; justify-content:center; font-family:'Space Grotesk'; font-size:14px; color:var(--accent); }
+  .testi-name{ font-size:14px; }
+  .testi-role{ font-size:12.5px; color:var(--text-2); }
+
+  .contact-grid{ display:flex; justify-content:center; text-align:center; }
+  .contact-info{ max-width:520px; }
+  .contact-info p{ color:var(--text-2); line-height:1.8; margin-bottom:32px; font-size:15.5px; }
+  .contact-social{ display:flex; flex-direction:column; align-items:center; gap:16px; }
+  .contact-social a{ font-size:15px; display:flex; align-items:center; gap:10px; color:var(--text-2); transition:color 0.3s; }
+  .contact-social a:hover{ color:var(--accent); }
+
+  .cta-final{ min-height:70vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:120px 24px; }
+  .cta-final h2{ font-size:clamp(36px, 6vw, 68px); max-width:780px; }
+  .cta-final p{ color:var(--text-2); max-width:480px; margin:26px 0 40px; font-size:16px; line-height:1.7; }
+
+  footer{ border-top:1px solid var(--border); padding:48px 0; }
+  .footer-row{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px; }
+  .footer-social{ display:flex; gap:24px; font-size:13px; color:var(--text-2); }
+  .footer-social a:hover{ color:var(--accent); }
+  .footer-copy{ font-size:12.5px; color:var(--text-2); }
+
+  @media(max-width:860px){
+    .wrap{ padding:0 24px; }
+    header{ padding:22px 24px; }
+    header.scrolled{ padding:16px 24px; }
+    nav.links, .social-nav{ display:none; }
+    .menu-toggle{ display:block; }
+    section{ padding:100px 0; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-glow"><span></span><span></span><span></span></div>
+
+<header id="header">
+  <a href="#home" class="logo">JAAL<span>.</span></a>
+  <nav class="links">
+    <a href="#home">Home</a>
+    <a href="#portfolio">Portfolio</a>
+    <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="social-nav">
+    <a href="https://vgen.co/Jaal" target="_blank" rel="noopener">Vgen</a>
+    <a href="https://www.instagram.com/jaal.design/" target="_blank" rel="noopener">Instagram</a>
+    <a href="mailto:jaaldesign3@gmail.com">Mail</a>
+  </div>
+  <button class="menu-toggle">☰</button>
+</header>
+
+<section class="hero" id="home">
+  <div class="hero-media" id="heroMedia">
+    <img src="assets/everest_xd_2.jpg" alt="Motivation illustration by Jaal">
+  </div>
+  <div class="hero-content">
+    <div class="hero-kicker">
+      <span>Digital Illustrator</span>
+      <span>Character Designer</span>
+      <span>Mascot Logo Artist</span>
+      <span>Brand Identity Designer</span>
+    </div>
+    <h1 class="reveal in">JAAL</h1>
+    <p class="sub reveal in reveal-delay-1">I create memorable illustrations, mascot logos and visual identities for gaming, esports and modern brands.</p>
+    <div class="hero-actions reveal in reveal-delay-2">
+      <a href="#portfolio" class="btn btn-primary">View Portfolio</a>
+      <a href="#contact" class="btn btn-ghost">Work With Me</a>
+    </div>
+  </div>
+  <div class="scroll-cue"></div>
+</section>
+
+<section id="portfolio">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <div class="eyebrow">Selected work</div>
+        <h2>Portfolio</h2>
+      </div>
+      <p>A collection of illustrations, mascot logos, character designs and brand systems built for streamers, esports orgs and studios.</p>
+    </div>
+
+    <div class="filters reveal" id="filters"></div>
+    <div class="masonry" id="masonry"></div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap about-grid">
+    <div class="about-media reveal">
+      <img src="assets/ashuu-v2.jpg" alt="Illustration by Jaal">
+    </div>
+    <div class="about-copy">
+      <div class="eyebrow reveal">About</div>
+      <h2 class="reveal" style="font-size:38px; margin-bottom:26px;">Illustration with personality, built to hold a brand.</h2>
+      <p class="reveal reveal-delay-1">Soy Jaal, ilustrador digital y diseñador gráfico especializado en crear personajes, mascot logos e identidades visuales para streamers, equipos de esports, marcas y creadores de contenido.</p>
+      <p class="reveal reveal-delay-1">Disfruto desarrollar proyectos que combinan ilustración, branding y narrativa visual, buscando que cada diseño tenga personalidad, impacto y una identidad única.</p>
+      <p class="reveal reveal-delay-2">Además de trabajar con clientes de todo el mundo, comparto conocimientos sobre ilustración digital y procesos creativos para ayudar a otros artistas a mejorar sus habilidades.</p>
+      <div class="about-tags reveal reveal-delay-2">
+        <span class="tag">Mascot Logos</span>
+        <span class="tag">Character Design</span>
+        <span class="tag">Branding</span>
+        <span class="tag">Esports Graphics</span>
+        <span class="tag">Emotes &amp; Badges</span>
+        <span class="tag">Apparel Design</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <div class="eyebrow">What I do</div>
+        <h2>Services</h2>
+      </div>
+      <p>From a single mascot to a full visual identity — work scoped to fit your project and budget.</p>
+    </div>
+    <div class="services-grid reveal" id="services-grid"></div>
+  </div>
+</section>
+
+<section id="featured">
+  <div class="wrap section-head reveal">
+    <div>
+      <div class="eyebrow">Highlights</div>
+      <h2>Featured work</h2>
+    </div>
+    <p>A closer look at a few favourite projects — scroll to explore.</p>
+  </div>
+  <div class="feat-track" id="featTrack"></div>
+</section>
+
+<section id="stream-toolkit">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div>
+        <div class="eyebrow">Stream toolkit</div>
+        <h2>Emotes, badges &amp; alerts</h2>
+      </div>
+      <p>Reaction emotes, sub-badge tiers and animated alerts built for creators — shown separately since they live and move a little differently than a static portfolio piece.</p>
+    </div>
+    <div class="toolkit-grid" id="toolkitGrid"></div>
+
+    <div class="section-head reveal" style="margin-top:88px;">
+      <div>
+        <div class="eyebrow">In motion</div>
+        <h2>Animated logo reveals</h2>
+      </div>
+      <p>A few mascots and logos shown the way they actually ship — animated.</p>
+    </div>
+    <div class="toolkit-grid" id="revealGrid"></div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap contact-grid">
+    <div class="contact-info reveal">
+      <div class="eyebrow">Get in touch</div>
+      <p>Tell me a bit about what you need — a mascot, a character, a full brand system — and I'll get back to you with next steps and availability.</p>
+      <div class="contact-social">
+        <a href="https://vgen.co/Jaal" target="_blank" rel="noopener">Vgen — vgen.co/Jaal</a>
+        <a href="https://www.instagram.com/jaal.design/" target="_blank" rel="noopener">Instagram — @jaal.design</a>
+        <a href="mailto:jaaldesign3@gmail.com">jaaldesign3@gmail.com</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-final reveal">
+  <h2>Let's create something amazing together.</h2>
+  <p>Whether you need a mascot logo, an illustration, branding or character design, I'd love to hear about your project.</p>
+  <a href="#contact" class="btn btn-primary">Start a project</a>
+</section>
+
+<footer>
+  <div class="wrap footer-row">
+    <a href="#home" class="logo">JAAL<span>.</span></a>
+    <div class="footer-social">
+      <a href="https://vgen.co/Jaal" target="_blank" rel="noopener">Vgen</a>
+      <a href="https://www.instagram.com/jaal.design/" target="_blank" rel="noopener">Instagram</a>
+      <a href="mailto:jaaldesign3@gmail.com">jaaldesign3@gmail.com</a>
+    </div>
+    <div class="footer-copy">© 2026 Jaal. All rights reserved.</div>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+/* ---------------- DATA — wired to /assets, your real project files ---------------- */
+const projects = [
+  {
+    id:"ahlinas", title:"Ah'linas — Tropical Pride", cat:"Apparel Design", year:"2024",
+    tools:"Photoshop, Illustrator", cover:"assets/1.jpg",
+    desc:"Full front-and-back apparel graphic built around an original mascot character, developed with halftone and full-color print variants plus a standalone flower/wordmark lockup for pocket prints.",
+    goal:"Deliver a print-ready graphic that reads at both large back-print scale and small pocket scale, with clean spot-color separations for production.",
+    client:"Ah'linas", gallery:["assets/1.jpg"]
+  },
+  {
+    id:"ahlinas-temple", title:"Hello From Ah'lina's Temple", cat:"Illustration", year:"2024",
+    tools:"Photoshop, Illustrator", cover:"assets/preview_2.jpg",
+    desc:"A postcard-style illustration built around the same character universe, exploring a warm, sun-washed palette and a vintage travel-stamp layout.",
+    goal:"Extend an existing character into a new visual format while keeping the halftone-print texture consistent across the brand.",
+    client:"Ah'linas", gallery:["assets/preview_2.jpg"]
+  },
+  {
+    id:"national-parks", title:"Protect Our National Parks — Glacier", cat:"Merch Design", year:"2023",
+    tools:"Photoshop, Illustrator", cover:"assets/PREVIEW_HALFTONE.jpg",
+    desc:"Retro national-park badge illustration produced in both clean and halftone-textured finishes, with a full sticker-sheet breakdown for production.",
+    goal:"Build one illustration that could ship as a clean digital badge and as a screen-printable halftone version without redrawing anything.",
+    client:"Personal / merch line", gallery:["assets/PREVIEW_HALFTONE.jpg"]
+  },
+  {
+    id:"cyrus", title:"Cyrus — Personal Brand Merch System", cat:"Apparel Design", year:"2024",
+    tools:"Photoshop, Illustrator", cover:"assets/preview_cyrus.jpg",
+    desc:"Logotype and full apparel graphic system for Cyrus' personal streamer brand: a sharp, thorned wordmark for the chest print, paired with a manga-panel back graphic.",
+    goal:"Give a streamer's personal brand a wordmark aggressive enough for merch and a back graphic with real visual narrative, not just a logo dump.",
+    client:"Cyrus", gallery:["assets/preview_cyrus.jpg","assets/FRONT.jpg","assets/BACK_2.jpg"]
+  },
+  {
+    id:"paradise", title:"Paradise", cat:"Illustration", year:"2023",
+    tools:"Photoshop, Illustrator", cover:"assets/tristeza_paradise.jpg",
+    desc:"A moody, poster-style personal illustration exploring loss and longing through warm red lighting and oversized type treatment.",
+    goal:"Push personal skills in atmospheric color grading and type-as-texture, outside of client constraints.",
+    client:"Personal project", gallery:["assets/tristeza_paradise.jpg"]
+  },
+  {
+    id:"motivation", title:"Motivation", cat:"Illustration", year:"2023",
+    tools:"Photoshop, Illustrator", cover:"assets/everest_xd_2.jpg",
+    desc:"A summit-scene poster illustration built around bold vertical type and a cold-to-warm light gradient across the mountain.",
+    goal:"Create a piece that reads instantly as one idea — the climb — from typography down to the lighting direction.",
+    client:"Personal project", gallery:["assets/everest_xd_2.jpg"]
+  },
+  {
+    id:"gengar", title:"Gengar", cat:"Fan Art", year:"2023",
+    tools:"Photoshop, Illustrator", cover:"assets/GENGAR.jpg",
+    desc:"Personal fan illustration of Gengar under a full moon, focused on glow, rim-light and a mischievous expression.",
+    goal:"Practice lighting a character primarily through a single strong backlight source.",
+    client:"Personal project", gallery:["assets/GENGAR.jpg"]
+  },
+  {
+    id:"priskyy", title:"Priskyy — Logo, Banner & Panels", cat:"Streaming Graphics", year:"2023",
+    tools:"Photoshop, Illustrator", cover:"assets/BANER-LOGO-PANELS.jpg",
+    desc:"A full channel branding pack — banner, profile art and platform-ready panel crops for Instagram, TikTok and YouTube — built around a retro wave-and-surfer illustration.",
+    goal:"One illustration, cropped and lettered consistently across every platform a creator needs.",
+    client:"Priskyy", gallery:["assets/BANER-LOGO-PANELS.jpg"]
+  },
+  {
+    id:"nocta", title:"Nocta Mascot", cat:"Mascot Logos", year:"2023",
+    tools:"Photoshop, Illustrator", cover:"assets/nocta_logo__Mesa_de_trabajo_1.jpg",
+    desc:"A friendly robot mascot logo designed with a thumbs-up pose and a bold cap, built as the identity for Nocta, an AI assistant.",
+    goal:"Design a mascot approachable enough to represent an AI assistant while staying flexible for app-icon, merch and UI use.",
+    client:"Nocta", gallery:["assets/nocta_logo__Mesa_de_trabajo_1.jpg"]
+  },
+  {
+    id:"burrito-bot", title:"Delivery Bot Mascot", cat:"Mascot Logos", year:"2023",
+    tools:"Photoshop, Illustrator", cover:"assets/goofy_burrito.jpg",
+    desc:"A compact, big-eyed delivery-bot mascot designed to feel quick and friendly for a food-adjacent brand.",
+    goal:"Keep the mascot legible as a tiny app icon while still reading as characterful full-size.",
+    client:"Client project", gallery:["assets/goofy_burrito.jpg"]
+  },
+  {
+    id:"ashuu", title:"Ashuu Mascot Logo", cat:"Mascot Logos", year:"2024",
+    tools:"Photoshop, Illustrator", cover:"assets/ashuu-v2.jpg",
+    desc:"A neon-lit mascot logo built around a single dramatic light source and a lightsaber motif.",
+    goal:"Design a mascot read entirely through expression and rim-lighting rather than a full-body pose.",
+    client:"Ashuu", gallery:["assets/ashuu-v2.jpg"]
+  },
+  {
+    id:"dareamer", title:"daREAMER Mascot", cat:"Mascot Logos", year:"2023",
+    tools:"Photoshop, Illustrator", cover:"assets/daREAMER.jpg",
+    desc:"An aggressive tiger-masked mascot logo built for a competitive gaming identity, with a torn-fabric graphic motif.",
+    goal:"Build a mascot dynamic enough to feel like motion even as a static logo.",
+    client:"daREAMER", gallery:["assets/daREAMER.jpg"]
+  },
+  {
+    id:"dez", title:"Dez Mascot", cat:"Mascot Logos", year:"2023",
+    tools:"Photoshop, Illustrator", cover:"assets/Ðezaltrio.jpg",
+    desc:"A horned, glowing-eyed beast mascot gripping a torn banner with the client's handle, built for a competitive streaming identity.",
+    goal:"Give the mascot an intimidating presence that still reads clearly in a small stream-panel crop.",
+    client:"Dez", gallery:["assets/Ðezaltrio.jpg"]
+  },
+  {
+    id:"ed-conqueror", title:"Ed the Conqueror Mascot Logo", cat:"Mascot Logos", year:"2023",
+    tools:"Photoshop, Illustrator", cover:"assets/edthe-conqueror.jpg",
+    desc:"A graphic sticker-style mascot logo with a bold black-and-white line treatment and a glitch-color brain motif.",
+    goal:"Explore a flatter, sticker-ready line style distinct from full-render illustration work.",
+    client:"Ed the Conqueror", gallery:["assets/edthe-conqueror.jpg"]
+  },
+  {
+    id:"klassisch", title:"Klassisch — VW Apparel Graphic", cat:"Apparel Design", year:"2024",
+    tools:"Photoshop, Illustrator", cover:"assets/presentacion_volkswa.jpg",
+    desc:"A vintage-poster back print built around a classic Volkswagen Beetle, laid out like an old workshop manual with archival photography and stacked type.",
+    goal:"Make a car-culture graphic that reads as archival ephemera rather than a typical fan-art print.",
+    client:"Personal / merch line", gallery:["assets/presentacion_volkswa.jpg"]
+  },
+  {
+    id:"sol-marial", title:"Sol Marial — Apparel Graphic", cat:"Apparel Design", year:"2024",
+    tools:"Photoshop, Illustrator", cover:"assets/presentacion.jpg",
+    desc:"A photo-collage apparel graphic combining a treated portrait with bold layered lettering for the front print, plus a matching vertical wordmark for the back.",
+    goal:"Blend photography and typography into one cohesive streetwear graphic without either element competing for attention.",
+    client:"Sol Marial", gallery:["assets/presentacion.jpg"]
+  },
+  {
+    id:"mashtyx", title:"Mashtyx Mascot", cat:"Mascot Logos", year:"2024",
+    tools:"Photoshop, Illustrator", cover:"assets/logo-Mashtyx.jpg",
+    desc:"A plague-doctor mascot logo built with a glowing green palette and a raised, flame-wrapped hand.",
+    goal:"Give the mascot an ominous, otherworldly presence while keeping the silhouette clean enough to scale down.",
+    client:"Mashtyx", gallery:["assets/logo-Mashtyx.jpg"]
+  },
+  {
+    id:"onyedkwe", title:"Onyedkwe Mascot", cat:"Mascot Logos", year:"2024",
+    tools:"Photoshop, Illustrator", cover:"assets/logo--1Onyedkwe.jpg",
+    desc:"An oni-mask mascot logo in a teal-and-violet palette, finished with an animated reveal for stream intros.",
+    goal:"Design a mask-based mascot dramatic enough to anchor a full animated intro sequence.",
+    client:"Onyedkwe", gallery:["assets/logo--1Onyedkwe.jpg"]
+  },
+  {
+    id:"warbeast773", title:"Warbeast773 Mascot", cat:"Mascot Logos", year:"2023",
+    tools:"Photoshop, Illustrator", cover:"assets/warbeast773-.jpg",
+    desc:"A spike-collared beast mascot logo crossed with dual pistols, built in a deep red glow palette for an aggressive competitive identity.",
+    goal:"Balance a menacing mascot with enough clarity to still read well as a small profile icon.",
+    client:"Warbeast773", gallery:["assets/warbeast773-.jpg"]
+  },
+  {
+    id:"zachsug", title:"ZachSug Mascot", cat:"Mascot Logos", year:"2023",
+    tools:"Photoshop, Illustrator", cover:"assets/zachsug.jpg",
+    desc:"A likeness-based mascot logo built around a laid-back frog-beanie persona and a bold geometric badge shape.",
+    goal:"Turn a streamer's real personality and running jokes into a mascot that still functions as a clean logo mark.",
+    client:"ZachSug", gallery:["assets/zachsug.jpg"]
+  },
+  {
+    id:"itadori-portrait", title:"Character Portrait Study", cat:"Fan Art", year:"2024",
+    tools:"Photoshop, Illustrator", cover:"assets/itadori-mi-gallo.jpg",
+    desc:"A personal character portrait study exploring dramatic backlighting, glowing eye effects and a moody blue-grey palette.",
+    goal:"Practice rendering a dramatic, high-contrast portrait with a strong single light source.",
+    client:"Personal project", gallery:["assets/itadori-mi-gallo.jpg"]
+  }
+];
+
+const categories = ["All","Illustration","Mascot Logos","Streaming Graphics","Merch Design","Fan Art","Apparel Design"];
+
+/* ---------------- filters ---------------- */
+const filtersEl = document.getElementById('filters');
+categories.forEach((c,i) => {
+  const b = document.createElement('button');
+  b.className = 'filter-btn' + (i===0 ? ' active' : '');
+  b.dataset.filter = c === "All" ? "all" : c;
+  b.textContent = c;
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    renderCards(b.dataset.filter);
+  });
+  filtersEl.appendChild(b);
+});
+
+/* ---------------- render portfolio cards ---------------- */
+const masonry = document.getElementById('masonry');
+function renderCards(filter){
+  masonry.innerHTML = '';
+  projects
+    .filter(p => filter === 'all' || p.cat === filter)
+    .forEach((p, i) => {
+      const card = document.createElement('div');
+      card.className = 'card reveal';
+      card.innerHTML = `
+        <div class="card-media">
+          <img src="${p.cover}" alt="${p.title}" loading="lazy">
+          <div class="card-overlay">
+            <div class="card-view">View project
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-cat">${p.cat}</div>
+          <div class="card-title">${p.title}</div>
+          <div class="card-desc">${p.desc}</div>
+          <div class="card-meta"><span>${p.year}</span><span>${p.tools}</span></div>
+        </div>
+      `;
+      card.addEventListener('click', () => openModal(p));
+      masonry.appendChild(card);
+      requestAnimationFrame(() => setTimeout(() => card.classList.add('in'), i * 40));
+    });
+}
+renderCards('all');
+
+/* ---------------- project modal ---------------- */
+const modalBackdrop = document.getElementById('modalBackdrop');
+const modal = document.getElementById('modal');
+function openModal(p){
+  const gallery = p.gallery.map(src => {
+    const isVideo = src.endsWith('.gif') || src.endsWith('.webm');
+    return `<div class="g-item">${isVideo && src.endsWith('.webm')
+      ? `<video src="${src}" autoplay loop muted playsinline></video>`
+      : `<img src="${src}" alt="${p.title} detail">`}</div>`;
+  }).join('');
+  modal.innerHTML = `
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="modal-hero">
+      <img src="${p.cover}" alt="${p.title}">
+      <div class="modal-hero-tag">
+        <div class="card-cat">${p.cat}</div>
+        <h3>${p.title}</h3>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-grid">
+        <div>
+          <h4>Overview</h4>
+          <p>${p.desc}</p>
+          <h4>Design goal</h4>
+          <p>${p.goal}</p>
+        </div>
+        <div class="spec-list">
+          <div class="spec-item"><div class="label">Client</div><div class="value">${p.client}</div></div>
+          <div class="spec-item"><div class="label">Year</div><div class="value">${p.year}</div></div>
+          <div class="spec-item"><div class="label">Tools</div><div class="value">${p.tools}</div></div>
+          <div class="spec-item"><div class="label">Category</div><div class="value">${p.cat}</div></div>
+        </div>
+      </div>
+      ${p.gallery.length > 1 ? `<h4>Gallery</h4><div class="modal-gallery">${gallery}</div>` : ''}
+    </div>
+  `;
+  modalBackdrop.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+}
+function closeModal(){
+  modalBackdrop.classList.remove('open');
+  document.body.style.overflow = '';
+}
+modalBackdrop.addEventListener('click', e => { if(e.target === modalBackdrop) closeModal(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+
+/* ---------------- services ---------------- */
+const services = [
+  { title:"Mascot Logos", desc:"Distinctive character-based logos built to scale from icon to full illustration." },
+  { title:"Illustration", desc:"Original digital illustration for covers, promos, key art and personal commissions." },
+  { title:"Character Design", desc:"Concept-to-final character development for games, brands and content creators." },
+  { title:"Merch Design", desc:"Artwork built specifically for print — apparel, stickers, packaging and more." },
+  { title:"Streaming Graphics", desc:"Overlays, panels and alerts designed as one cohesive on-stream identity." },
+  { title:"Emotes & Badges", desc:"Expressive emote and sub-badge sets that stay readable at the smallest chat sizes." },
+  { title:"Apparel Design", desc:"Front-and-back print-ready graphics built for real production, not just mockups." },
+  { title:"Brand Identity", desc:"Full visual identity systems — marks, color, type and applications." },
+  { title:"Animated Graphics", desc:"Lightweight 2D animation for logo reveals, alerts and social content." },
+];
+const icons = ['M12 2l3 7h7l-5.5 4.5L18 21l-6-4-6 4 1.5-7.5L2 9h7z','M4 4h16v16H4z','M12 21c-4-3-8-6-8-11a8 8 0 0116 0c0 5-4 8-8 11z','M6 3h12l4 6-10 13L2 9z','M4 6h16M4 12h16M4 18h10','M8 21c0-4 2-7 4-7s4 3 4 7','M3 12l9-9 9 9-9 9-9-9z','M8 12h8','M5 12l5 5L20 6'];
+const servicesGrid = document.getElementById('services-grid');
+services.forEach((s,i) => {
+  const el = document.createElement('div');
+  el.className = 'service-card';
+  el.innerHTML = `
+    <div class="service-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="${icons[i % icons.length]}"/></svg></div>
+    <h3>${s.title}</h3>
+    <p>${s.desc}</p>
+    <a href="#contact" class="service-link">Request a quote
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  `;
+  servicesGrid.appendChild(el);
+});
+
+/* ---------------- featured gallery ---------------- */
+const featuredIds = ["cyrus","paradise","motivation","dareamer","ahlinas"];
+const featTrack = document.getElementById('featTrack');
+featuredIds.map(id => projects.find(p => p.id === id)).forEach(p => {
+  const el = document.createElement('div');
+  el.className = 'feat-slide';
+  el.innerHTML = `
+    <img src="${p.cover}" alt="${p.title}">
+    <div class="feat-caption">
+      <div class="card-cat">${p.cat}</div>
+      <h3>${p.title}</h3>
+    </div>
+  `;
+  el.addEventListener('click', () => openModal(p));
+  el.style.cursor = 'pointer';
+  featTrack.appendChild(el);
+});
+
+/* ---------------- stream toolkit: emotes, badges, alerts ---------------- */
+const toolkitItems = [
+  { title:"Emote Pack", desc:"A six-emote set built from a single streamer likeness, covering hype, disbelief, neutral and raid-alert reactions.", media:"assets/EMOTES-1.jpg", type:"img" },
+  { title:"Kingles — Emote Set", desc:"A five-character emote set animated for chat, each face built from a distinct streamer or persona.", media:"assets/kingles_v.mp4", type:"video" },
+  { title:"Sub-Badge Set", desc:"A nine-tier cat-mascot sub-badge set, escalating in color, glow and crown detail as loyalty tiers increase.", media:"assets/presentacion-insta-vsmokvs.jpg", type:"img" },
+  { title:"Stream Alerts", desc:"Animated follow, sub and raid alerts built to match a channel's full visual identity.", media:"assets/alerts_ceezr.mp4", type:"video" },
+  { title:"Overlay Screens", desc:"A full starting-soon, BRB and ending screen set, animated for a cohesive stream open-to-close experience.", media:"assets/screens_awckyrie.mp4", type:"video" },
+];
+const toolkitGrid = document.getElementById('toolkitGrid');
+toolkitItems.forEach(item => {
+  const el = document.createElement('div');
+  el.className = 'toolkit-card reveal';
+  const mediaHtml = item.type === 'video'
+    ? `<video src="${item.media}" autoplay loop muted playsinline></video>`
+    : `<img src="${item.media}" alt="${item.title}" loading="lazy">`;
+  el.innerHTML = `
+    <div class="toolkit-media">${mediaHtml}</div>
+    <div class="toolkit-body">
+      <div class="toolkit-title">${item.title}</div>
+      <div class="toolkit-desc">${item.desc}</div>
+    </div>
+  `;
+  toolkitGrid.appendChild(el);
+});
+
+/* ---------------- animated logo reveals ---------------- */
+const revealItems = [
+  { title:"Cyrus — Logo Reveal", desc:"An animated reveal of the Cyrus wordmark, built for stream intros and outros.", media:"assets/logo.gif", type:"img" },
+  { title:"Onyedkwe — Logo Reveal", desc:"The oni-mask mascot logo animated into a full-motion stream intro.", media:"assets/Onyedkwe.mp4", type:"video" },
+];
+const revealGrid = document.getElementById('revealGrid');
+revealItems.forEach(item => {
+  const el = document.createElement('div');
+  el.className = 'toolkit-card reveal';
+  const mediaHtml = item.type === 'video'
+    ? `<video src="${item.media}" autoplay loop muted playsinline></video>`
+    : `<img src="${item.media}" alt="${item.title}" loading="lazy">`;
+  el.innerHTML = `
+    <div class="toolkit-media">${mediaHtml}</div>
+    <div class="toolkit-body">
+      <div class="toolkit-title">${item.title}</div>
+      <div class="toolkit-desc">${item.desc}</div>
+    </div>
+  `;
+  revealGrid.appendChild(el);
+});
+
+/* ---------------- navbar scroll state ---------------- */
+const header = document.getElementById('header');
+window.addEventListener('scroll', () => {
+  header.classList.toggle('scrolled', window.scrollY > 40);
+}, { passive:true });
+
+/* ---------------- hero parallax ---------------- */
+const heroMedia = document.getElementById('heroMedia');
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  if(y < window.innerHeight){
+    heroMedia.style.transform = `translateY(${y * 0.28}px)`;
+  }
+}, { passive:true });
+
+/* ---------------- reveal on scroll ---------------- */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('in'); });
+}, { threshold:0.15 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
